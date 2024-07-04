@@ -1,0 +1,27 @@
+def random_binary_array(size_range)  
+  array_size = rand(size_range.min..size_range.max)
+  array = []
+  array_size.times do    
+    value = rand(2) == 0 ? 0 : 1
+    array << value
+  end
+  return array
+end
+
+# Example usage:
+size_range = 2..4 
+random_array = random_binary_array(size_range)
+puts random_array 
+
+clients = ["664f2895fd89782428e66a56", "664f2879fd89782428e66a55", "664f2973fd89782428e66a5e", "664f2956fd89782428e66a5d", "664f293efd89782428e66a5c", "664f2927fd89782428e66a5b", "664f290efd89782428e66a5a", "664f28f2fd89782428e66a59", "664f28d6fd89782428e66a58", "664f28b9fd89782428e66a57" ]
+size_range = 2..4 
+clients.each do |c| 
+  puts c
+  klient = User.find(c)
+  puts klient.email
+  klient.exercises.each do |e| 
+    puts "update array..."
+    e.achieved_array = random_binary_array(size_range)
+    e.save
+  end
+end
