@@ -258,6 +258,14 @@ class AppController < ApplicationController
     @token = params[:token]
     logger.debug "got token: #{params}"
     user = find_user_by_token(@token)
+    
+    if user.nil? 
+      logger.info "\n ### User could not be found by token #{@token}  ### \n"
+      render plain: "User could not be found by token #{@token}"
+      return 
+    end
+
+
     @title = "Informatiebalie voor #{@current_user.full_name}"
   end
 
@@ -265,20 +273,29 @@ class AppController < ApplicationController
     @token = params[:token]
     logger.debug "got token: #{params}"
     user = find_user_by_token(@token)
+    if user.nil? 
+      logger.info "\n ### User could not be found by token #{@token}  ### \n"
+      render plain: "User could not be found by token #{@token}"
+      return 
+    end
+
+
     @exercises = Exercise.where(:user_id => current_user.id, :claimed_award => true)
     @title = "Awards voor #{@current_user.full_name}"
   end
 
   def claim_reward
     @token = params[:token]
-    if @token.nil?
-      render plain: "Kon de gebruiker niet verifieren. Dit betekend dat niet langer zeker is dat de juiste gebruiker de app gebruikt. Herstart de app helemaal en log opnieuw in"
-      return
-    end
     @exercise = Exercise.find(params[:id])
     logger.debug "-----------------------------------------got token: #{params} got score #{@exercise.achieved_array.sum.to_f / @exercise.achieved_array.count.to_f}"
-    # logger.debug "hello?"
+    
     user = find_user_by_token(@token)
+    if user.nil? 
+      logger.info "\n ### User could not be found by token #{@token}  ### \n"
+      render plain: "User could not be found by token #{@token}"
+      return 
+    end
+
     @exercise.claimed_award = true
     @exercise.score = ( @exercise.achieved_array.sum.to_f / @exercise.achieved_array.count.to_f ) * 1000
 
@@ -288,15 +305,24 @@ class AppController < ApplicationController
   def claim_streak
     @token = params[:token]
     logger.debug("GOT TOKEN #{@token}")
-    find_user_by_token(params[:token])
+    user = find_user_by_token(params[:token])
+
+    if user.nil? 
+      logger.info "\n ### User could not be found by token #{@token}  ### \n"
+      render plain: "User could not be found by token #{@token}"
+      return 
+    end
+
+    # should be user not current user? -- otherwise the token above means nothing :p
     current_user.claimed_streaks = current_user.claimed_streaks + 1
 
     # reset streak
     current_user.streak = 0
-    # current_user.streak_lock = false
 
-    #render plain: current_user.to_json
-    #redirect_to "app/oefeningen"
+    # current_user.streak_lock = false
+    # render plain: current_user.to_json
+    # redirect_to "app/oefeningen"
+
     current_user.save
   end
 
@@ -304,6 +330,13 @@ class AppController < ApplicationController
     @token = params[:token]
     logger.debug "got token: #{params}"
     user = find_user_by_token(@token)
+
+    if user.nil? 
+      logger.info "\n ### User could not be found by token #{@token}  ### \n"
+      render plain: "User could not be found by token #{@token}"
+      return 
+    end
+
     @title = "Profiel van #{@current_user.full_name}"
   end
 
@@ -324,7 +357,8 @@ class AppController < ApplicationController
 
     logger.debug "find user by token #{_token}"
     user = User.where(:authorisation_token => _token).first
-    if _token.nil? || user.nil?
+    if _token.nil? || user.nil?      
+      return nil
     else
       sign_out(current_user) unless current_user.nil?
       sign_in(user)
