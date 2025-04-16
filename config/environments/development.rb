@@ -75,6 +75,7 @@ Rails.application.configure do
   config.file_watcher = ActiveSupport::EventedFileUpdateChecker
   config.web_console.permissions = '83.87.66.134'
   config.hosts << "voicebuddy.sense-studios.com"
+  config.hosts << "voicebuddy-prod4.sense-studios.com"
   config.hosts << "app.voicebuddy.nl"
   config.hosts << "dev.voicebuddy.nl"
 end
